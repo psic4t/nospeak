@@ -212,7 +212,8 @@ const ru = {
             recordingFailed: 'Ошибка записи.'
         },
         relayStatus: { sending: 'отправка...', sentToRelays: 'отправлено на {successful}/{desired} реле' },
-        searchPlaceholder: 'Поиск', searchNoMatches: 'Нет совпадений', searchAriaLabel: 'Поиск в чате'
+        searchPlaceholder: 'Поиск', searchNoMatches: 'Нет совпадений', searchAriaLabel: 'Поиск в чате',
+        viewFullscreen: 'На весь экран'
     },
     settings: {
         title: 'Настройки',
