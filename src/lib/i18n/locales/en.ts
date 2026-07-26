@@ -360,7 +360,8 @@ const en = {
         },
         searchPlaceholder: 'Search',
         searchNoMatches: 'No matches',
-        searchAriaLabel: 'Search chat'
+        searchAriaLabel: 'Search chat',
+        viewFullscreen: 'View full screen'
     },
     settings: {
           title: 'Settings',
