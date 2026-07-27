@@ -87,6 +87,7 @@
         class="contact-context-menu fixed bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-gray-200 dark:border-slate-700 rounded-lg shadow-xl py-1 z-[9999] min-w-[140px] outline-none"
     >
         <button
+            type="button"
             class="w-full text-start px-4 py-2 hover:bg-gray-100 dark:hover:bg-slate-700/50 text-sm text-gray-700 dark:text-gray-300 transition-colors flex items-center gap-2"
             onclick={() => { onViewProfile(); onClose(); }}
         >
@@ -97,6 +98,7 @@
             {$t('modals.manageContacts.contextMenu.viewProfile')}
         </button>
         <button
+            type="button"
             class="w-full text-start px-4 py-2 hover:bg-red-50 dark:hover:bg-red-900/20 text-sm text-red-600 dark:text-red-400 transition-colors flex items-center gap-2"
             onclick={() => { onDelete(); onClose(); }}
         >
