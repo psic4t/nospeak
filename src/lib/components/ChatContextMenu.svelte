@@ -90,6 +90,7 @@
     >
         {#if onSearch}
             <button
+                type="button"
                 class="w-full text-start px-4 py-2 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 text-sm dark:text-white transition-colors flex items-center gap-2"
                 onclick={() => { onSearch(); onClose(); }}
             >
@@ -103,6 +104,7 @@
         {/if}
         {#if onExport}
             <button
+                type="button"
                 class="w-full text-start px-4 py-2 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 text-sm dark:text-white transition-colors flex items-center gap-2"
                 onclick={() => { onExport(); onClose(); }}
             >
@@ -116,6 +118,7 @@
             </button>
         {/if}
         <button
+            type="button"
             class="w-full text-start px-4 py-2 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 text-sm dark:text-white transition-colors flex items-center gap-2"
             onclick={() => { onArchive(); onClose(); }}
         >

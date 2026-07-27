@@ -148,7 +148,7 @@
                     type="button"
                     class="flex-none w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100/70 dark:hover:bg-slate-700/70 text-base text-gray-500 dark:text-slate-400 transition-colors"
                     onclick={() => { showFullPicker = true; }}
-                    aria-label="More reactions"
+                    aria-label={$t('chat.reactions.more', { default: 'More reactions' })}
                 >
                     +
                 </button>
@@ -162,7 +162,7 @@
                     type="button"
                     class="absolute top-2 left-2 z-10 w-7 h-7 flex items-center justify-center rounded-full bg-white/80 dark:bg-slate-800/80 text-sm text-gray-600 dark:text-slate-300 hover:bg-gray-200/80 dark:hover:bg-slate-600/80 transition-colors shadow-sm border border-gray-200/60 dark:border-slate-600/60"
                     onclick={() => { showFullPicker = false; }}
-                    aria-label="Back"
+                    aria-label={$t('common.back', { default: 'Back' })}
                 >
                     ←
                 </button>
