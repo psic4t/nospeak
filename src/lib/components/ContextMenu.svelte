@@ -20,7 +20,7 @@
 
     let showFullPicker = $state(false);
     let pickerLoaded = $state(false);
-    let pickerEl: HTMLElement | null = null;
+    let pickerEl = $state<HTMLElement | null>(null);
 
     // Dynamic import of emoji-picker-element — client-side only, SSR-safe
     onMount(() => {
