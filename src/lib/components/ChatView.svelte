@@ -2672,7 +2672,8 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
           disabled={isSending}
           rows="1"
           class="flex-1 bg-transparent border-0 focus:outline-none focus:ring-0 text-sm md:text-base dark:text-white disabled:opacity-50 resize-none overflow-hidden placeholder:text-gray-400 dark:placeholder:text-slate-500 py-1"
-          placeholder={$t('chat.inputPlaceholder')}
+          placeholder={$t('chat.inputPlaceholder') as string}
+          aria-label={$t('chat.inputPlaceholder') as string}
         ></textarea>
       </div>
 
