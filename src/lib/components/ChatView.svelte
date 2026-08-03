@@ -2443,6 +2443,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
             <button
               class="mb-1 hover:opacity-80 transition-opacity duration-150 ease-out cursor-pointer"
               onclick={() => msg.senderNpub && openProfile(msg.senderNpub)}
+              aria-label="View profile of {getParticipantName(msg.senderNpub)}"
             >
               <Avatar
                 npub={msg.senderNpub}
@@ -2456,6 +2457,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
             <button
               class="mb-1 hover:opacity-80 transition-opacity duration-150 ease-out cursor-pointer"
               onclick={() => partnerNpub && openProfile(partnerNpub)}
+              aria-label="View profile of {partnerName || partnerNpub.slice(0, 10)}"
             >
               <Avatar
                 npub={partnerNpub}
@@ -2500,6 +2502,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
               <button
                 class="text-xs font-semibold text-blue-600 dark:text-blue-400 mb-1 hover:underline cursor-pointer"
                 onclick={() => msg.senderNpub && openProfile(msg.senderNpub)}
+                aria-label="View profile of {getParticipantName(msg.senderNpub)}"
               >
                 {getParticipantName(msg.senderNpub)}
               </button>
@@ -2584,6 +2587,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
           <button
             class="mb-1 hover:opacity-80 transition-opacity duration-150 ease-out cursor-pointer"
             onclick={() => $currentUser && openProfile($currentUser.npub)}
+            aria-label="View your profile"
           >
             <Avatar
               npub={$currentUser.npub}
@@ -2619,6 +2623,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
               type="button"
                class={`w-full text-start px-4 py-2 flex items-center gap-2 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 transition-colors duration-150 ease-out ${i === emojiSelectedIndex ? "bg-blue-50/50 dark:bg-slate-700/80" : ""}`}
               onclick={() => selectEmoji(emoji)}
+              aria-label="Select emoji {emoji.name}"
             >
               <span class="text-xl">{emoji.char}</span>
               <span class="text-sm text-gray-600 dark:text-slate-300"
@@ -2638,6 +2643,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
               type="button"
                class={`w-full text-start px-3 py-2 flex items-center gap-2.5 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 transition-colors duration-150 ease-out ${i === mentionSelectedIndex ? "bg-blue-50/50 dark:bg-slate-700/80" : ""}`}
               onclick={() => selectMention(candidate)}
+              aria-label="Select mention {candidate.displayLabel}"
             >
               <Avatar
                 npub={candidate.npub}
@@ -2672,7 +2678,8 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
           disabled={isSending}
           rows="1"
           class="flex-1 bg-transparent border-0 focus:outline-none focus:ring-0 text-sm md:text-base dark:text-white disabled:opacity-50 resize-none overflow-hidden placeholder:text-gray-400 dark:placeholder:text-slate-500 py-1"
-          placeholder={$t('chat.inputPlaceholder')}
+          placeholder={$t('chat.inputPlaceholder') as string}
+          aria-label={$t('chat.inputPlaceholder') as string}
         ></textarea>
       </div>
 
