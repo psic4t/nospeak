@@ -2484,14 +2484,15 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
           class={`min-w-0 overflow-hidden p-3 shadow-sm cursor-pointer transition-all duration-150 ease-out relative ${isAndroidShell ? 'select-none' : ''}
                           ${
                             msg.direction === "sent"
-                              ? "bg-blue-50/10 dark:bg-blue-900/40 text-gray-900 dark:text-slate-100 border border-blue-500/10 dark:border-blue-400/10 rounded-2xl rounded-br-none rtl:rounded-br-2xl rtl:rounded-bl-none hover:shadow-md"
-                              : "bg-white/95 dark:bg-slate-800/95 md:bg-white/80 md:dark:bg-slate-800/80 md:backdrop-blur-sm dark:text-white border border-gray-100 dark:border-slate-700/50 rounded-2xl rounded-bl-none rtl:rounded-bl-2xl rtl:rounded-br-none hover:bg-white dark:hover:bg-slate-800"
+                              ? "bg-blue-50/10 dark:bg-blue-900/40 text-gray-900 dark:text-slate-100 border border-blue-500/10 dark:border-blue-400/10 rounded-2xl rounded-br-none rtl:rounded-br-2xl rtl:rounded-bl-none hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-lavender-rgb)/0.45)]"
+                              : "bg-white/95 dark:bg-slate-800/95 md:bg-white/80 md:dark:bg-slate-800/80 md:backdrop-blur-sm dark:text-white border border-gray-100 dark:border-slate-700/50 rounded-2xl rounded-bl-none rtl:rounded-bl-2xl rtl:rounded-br-none hover:bg-white dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-lavender-rgb)/0.45)]"
                            }`}
             oncontextmenu={(e) => handleContextMenu(e, msg)}
            onmousedown={(e) => handleMouseDown(e, msg)}
 
            onmouseup={handleMouseUp}
           onmouseleave={handleMouseUp}
+          onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const target = e.target as HTMLElement; const rect = target.getBoundingClientRect(); handleContextMenu({ clientX: rect.left, clientY: rect.top, preventDefault: () => {}, stopPropagation: () => {} } as unknown as MouseEvent, msg); } }}
            >
             {#if hasUnreadMarker}
                <div class="absolute start-0 top-2 bottom-2 w-1 rounded-e bg-emerald-400/70"></div>
