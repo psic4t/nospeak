@@ -619,7 +619,7 @@
               hapticSelection();
               modals.openProfileModal($currentUser.npub);
             }}
-            class="flex items-center"
+            class="flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             aria-label="Open profile"
           >
             <Avatar
@@ -803,7 +803,7 @@
           {/if}
           <button
             type="button"
-            class="hidden md:inline-flex py-1 pe-0 ps-px rounded-s hover:bg-gray-100/50 dark:hover:bg-slate-700/50 transition-colors opacity-0 group-hover:opacity-100"
+            class="hidden md:inline-flex py-1 pe-0 ps-px rounded-s hover:bg-gray-100/50 dark:hover:bg-slate-700/50 transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             onclick={(e) => handleDotClick(e, item.id)}
             aria-label="Chat options"
           >
