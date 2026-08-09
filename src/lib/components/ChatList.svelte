@@ -619,7 +619,7 @@
               hapticSelection();
               modals.openProfileModal($currentUser.npub);
             }}
-            class="flex items-center"
+            class="flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             aria-label="Open profile"
           >
             <Avatar
@@ -705,10 +705,14 @@
   </div>
 
   {#snippet chatItemRow(item: ChatListItem)}
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
+
+
+
     <div
+      role="button"
+      tabindex="0"
       onclick={() => selectChat(item.id)}
+      onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectChat(item.id); } }}
       oncontextmenu={(e) => handleContextMenu(e, item.id)}
       onmousedown={(e) => handleMouseDown(e, item.id)}
       onmouseup={handleMouseUp}
@@ -718,7 +722,7 @@
         e.preventDefault();
       }}
       class:select-none={isAndroidApp}
-      class={`p-3 mx-2 my-1.5 rounded-full cursor-pointer flex items-center gap-3 transition-all duration-200 ease-out group active:scale-[0.98] ${
+      class={`p-3 mx-2 my-1.5 rounded-full cursor-pointer flex items-center gap-3 transition-all duration-200 ease-out group active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-lavender-rgb)/0.45)] ${
         page.url.pathname.includes(item.id)
           ? "bg-[rgb(var(--color-lavender-rgb)/0.20)] dark:bg-[rgb(var(--color-lavender-rgb)/0.24)] text-gray-900 dark:text-[rgb(var(--color-text-rgb)/0.92)] shadow-sm hover:shadow hover:bg-[rgb(var(--color-lavender-rgb)/0.26)] dark:hover:bg-[rgb(var(--color-lavender-rgb)/0.30)] active:bg-[rgb(var(--color-lavender-rgb)/0.32)] dark:active:bg-[rgb(var(--color-lavender-rgb)/0.36)]"
           : "bg-transparent text-gray-700 dark:text-gray-400 hover:bg-[rgb(var(--color-lavender-rgb)/0.12)] dark:hover:bg-[rgb(var(--color-lavender-rgb)/0.16)] hover:text-gray-900 dark:hover:text-white"
@@ -799,7 +803,7 @@
           {/if}
           <button
             type="button"
-            class="hidden md:inline-flex py-1 pe-0 ps-px rounded-s hover:bg-gray-100/50 dark:hover:bg-slate-700/50 transition-colors opacity-0 group-hover:opacity-100"
+            class="hidden md:inline-flex py-1 pe-0 ps-px rounded-s hover:bg-gray-100/50 dark:hover:bg-slate-700/50 transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             onclick={(e) => handleDotClick(e, item.id)}
             aria-label="Chat options"
           >
@@ -848,11 +852,15 @@
 
   {#snippet favoritesRow()}
     {#if favoritesCount > 0}
-      <!-- svelte-ignore a11y_click_events_have_key_events -->
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
+
+
+
       <div
+        role="button"
+        tabindex="0"
         onclick={() => goto('/chat/favorites')}
-        class={`py-2 px-4 mx-2 my-1.5 rounded-full cursor-pointer flex items-center gap-2.5 transition-all duration-200 ease-out group active:scale-[0.98] ${
+        onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goto('/chat/favorites'); } }}
+        class={`py-2 px-4 mx-2 my-1.5 rounded-full cursor-pointer flex items-center gap-2.5 transition-all duration-200 ease-out group active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-lavender-rgb)/0.45)] ${
           page.url.pathname === '/chat/favorites'
             ? "bg-[rgb(var(--color-lavender-rgb)/0.20)] dark:bg-[rgb(var(--color-lavender-rgb)/0.24)] text-gray-900 dark:text-[rgb(var(--color-text-rgb)/0.92)] shadow-sm hover:shadow hover:bg-[rgb(var(--color-lavender-rgb)/0.26)] dark:hover:bg-[rgb(var(--color-lavender-rgb)/0.30)] active:bg-[rgb(var(--color-lavender-rgb)/0.32)] dark:active:bg-[rgb(var(--color-lavender-rgb)/0.36)]"
             : "bg-transparent text-gray-700 dark:text-gray-400 hover:bg-[rgb(var(--color-lavender-rgb)/0.12)] dark:hover:bg-[rgb(var(--color-lavender-rgb)/0.16)] hover:text-gray-900 dark:hover:text-white"

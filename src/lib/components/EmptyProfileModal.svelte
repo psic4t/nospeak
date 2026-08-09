@@ -108,17 +108,20 @@
                         </p>
  
                         <div class="mt-2">
-                            <p class="block text-xs font-medium mb-1">
+                            <label for="empty-profile-username" class="block text-xs font-medium mb-1">
                                 {$t('modals.emptyProfile.usernameLabel')}
-                            </p>
+                            </label>
                             <input
+                                id="empty-profile-username"
                                 type="text"
                                 bind:value={username}
                                 class="w-full px-3 py-2 border rounded-md bg-white/90 dark:bg-slate-800 dark:border-slate-700 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 placeholder={$t('modals.emptyProfile.usernamePlaceholder')}
+                                aria-invalid={!!errorMessage}
+                                aria-describedby={errorMessage ? "username-error" : undefined}
                             />
                             {#if errorMessage}
-                                <p class="mt-1 text-xs text-red-600 dark:text-red-400">{errorMessage}</p>
+                                <p id="username-error" class="mt-1 text-xs text-red-600 dark:text-red-400">{errorMessage}</p>
                             {/if}
                         </div>
                     </div>

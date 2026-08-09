@@ -86,11 +86,14 @@
     <div 
         use:portal
         use:reposition={{x, y}}
+        role="menu"
         class="chat-context-menu fixed bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-gray-200 dark:border-slate-700 rounded-lg shadow-xl py-1 z-[9999] min-w-[160px] outline-none"
     >
         {#if onSearch}
             <button
-                class="w-full text-start px-4 py-2 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 text-sm dark:text-white transition-colors flex items-center gap-2"
+                type="button"
+                role="menuitem"
+                class="w-full text-start px-4 py-2 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 focus-visible:bg-gray-100/50 dark:focus-visible:bg-slate-700/50 focus-visible:outline-none text-sm dark:text-white transition-colors flex items-center gap-2"
                 onclick={() => { onSearch(); onClose(); }}
             >
                 <!-- Search icon (magnifier) -->
@@ -103,7 +106,9 @@
         {/if}
         {#if onExport}
             <button
-                class="w-full text-start px-4 py-2 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 text-sm dark:text-white transition-colors flex items-center gap-2"
+                type="button"
+                role="menuitem"
+                class="w-full text-start px-4 py-2 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 focus-visible:bg-gray-100/50 dark:focus-visible:bg-slate-700/50 focus-visible:outline-none text-sm dark:text-white transition-colors flex items-center gap-2"
                 onclick={() => { onExport(); onClose(); }}
             >
                 <!-- Export icon (download/arrow-down-to-line) -->
@@ -116,7 +121,9 @@
             </button>
         {/if}
         <button
-            class="w-full text-start px-4 py-2 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 text-sm dark:text-white transition-colors flex items-center gap-2"
+            type="button"
+            role="menuitem"
+            class="w-full text-start px-4 py-2 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 focus-visible:bg-gray-100/50 dark:focus-visible:bg-slate-700/50 focus-visible:outline-none text-sm dark:text-white transition-colors flex items-center gap-2"
             onclick={() => { onArchive(); onClose(); }}
         >
             {#if isArchived}

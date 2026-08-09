@@ -32,6 +32,7 @@ import { overscroll } from '$lib/utils/overscroll';
 import { navigateWithTransition } from '$lib/utils/viewTransition';
   import { lastRelaySendStatus, clearRelayStatus } from '$lib/stores/sending';
   import { readReceiptsStore, updateReadReceipt } from '$lib/stores/readReceipts';
+  import { reactionsStore } from '$lib/stores/reactions';
   import { reactionRepo } from '$lib/db/ReactionRepository';
   import { openProfileModal } from '$lib/stores/modals';
   import { openImageViewer } from '$lib/stores/imageViewer';
@@ -1843,7 +1844,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
     };
   }
 
-  async function reactToMessage(emoji: '👍' | '❤️' | '😂' | '🙏') {
+  async function reactToMessage(emoji: string) {
     if (!contextMenu.message) return;
     // For 1-on-1 chats, need partnerNpub; for groups, need groupConversation
     if (!isGroup && !partnerNpub) return;
@@ -1859,31 +1860,62 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
       return;
     }
 
+    // Toggle: if current user already has this reaction, remove it
+    const rumorId = contextMenu.message.rumorId;
+    const targetReactions = $reactionsStore[rumorId];
+    const existingForEmoji = targetReactions?.find(s => s.emoji === emoji);
+    const shouldRemove = existingForEmoji?.byCurrentUser === true;
+
     try {
-      if (isGroup && groupConversation) {
-        // Group chat: send reaction to all participants
-        await messagingService.sendGroupReaction(
-          groupConversation.id,
-          {
-            eventId: contextMenu.message.eventId,
-            rumorId: contextMenu.message.rumorId,
-            direction: contextMenu.message.direction,
-            senderNpub: contextMenu.message.senderNpub
-          },
-          emoji
-        );
+      if (shouldRemove) {
+        if (isGroup && groupConversation) {
+          await messagingService.removeGroupReaction(
+            groupConversation.id,
+            {
+              eventId: contextMenu.message.eventId,
+              rumorId,
+              direction: contextMenu.message.direction,
+              senderNpub: contextMenu.message.senderNpub
+            },
+            emoji
+          );
+        } else {
+          await messagingService.removeReaction(
+            partnerNpub!,
+            {
+              eventId: contextMenu.message.eventId,
+              rumorId,
+              direction: contextMenu.message.direction
+            },
+            emoji
+          );
+        }
       } else {
-        // 1-on-1 chat: send reaction to single recipient
-        await messagingService.sendReaction(
-          partnerNpub!,
-          {
-            recipientNpub: contextMenu.message.recipientNpub,
-            eventId: contextMenu.message.eventId,
-            rumorId: contextMenu.message.rumorId,
-            direction: contextMenu.message.direction
-          },
-          emoji
-        );
+        if (isGroup && groupConversation) {
+          // Group chat: send reaction to all participants
+          await messagingService.sendGroupReaction(
+            groupConversation.id,
+            {
+              eventId: contextMenu.message.eventId,
+              rumorId,
+              direction: contextMenu.message.direction,
+              senderNpub: contextMenu.message.senderNpub
+            },
+            emoji
+          );
+        } else {
+          // 1-on-1 chat: send reaction to single recipient
+          await messagingService.sendReaction(
+            partnerNpub!,
+            {
+              recipientNpub: contextMenu.message.recipientNpub,
+              eventId: contextMenu.message.eventId,
+              rumorId,
+              direction: contextMenu.message.direction
+            },
+            emoji
+          );
+        }
       }
     } catch (e) {
       console.error('Failed to send reaction:', e);
@@ -2411,6 +2443,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
             <button
               class="mb-1 hover:opacity-80 transition-opacity duration-150 ease-out cursor-pointer"
               onclick={() => msg.senderNpub && openProfile(msg.senderNpub)}
+              aria-label="View profile of {getParticipantName(msg.senderNpub)}"
             >
               <Avatar
                 npub={msg.senderNpub}
@@ -2424,6 +2457,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
             <button
               class="mb-1 hover:opacity-80 transition-opacity duration-150 ease-out cursor-pointer"
               onclick={() => partnerNpub && openProfile(partnerNpub)}
+              aria-label="View profile of {partnerName || partnerNpub.slice(0, 10)}"
             >
               <Avatar
                 npub={partnerNpub}
@@ -2450,14 +2484,15 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
           class={`min-w-0 overflow-hidden p-3 shadow-sm cursor-pointer transition-all duration-150 ease-out relative ${isAndroidShell ? 'select-none' : ''}
                           ${
                             msg.direction === "sent"
-                              ? "bg-blue-50/10 dark:bg-blue-900/40 text-gray-900 dark:text-slate-100 border border-blue-500/10 dark:border-blue-400/10 rounded-2xl rounded-br-none rtl:rounded-br-2xl rtl:rounded-bl-none hover:shadow-md"
-                              : "bg-white/95 dark:bg-slate-800/95 md:bg-white/80 md:dark:bg-slate-800/80 md:backdrop-blur-sm dark:text-white border border-gray-100 dark:border-slate-700/50 rounded-2xl rounded-bl-none rtl:rounded-bl-2xl rtl:rounded-br-none hover:bg-white dark:hover:bg-slate-800"
+                              ? "bg-blue-50/10 dark:bg-blue-900/40 text-gray-900 dark:text-slate-100 border border-blue-500/10 dark:border-blue-400/10 rounded-2xl rounded-br-none rtl:rounded-br-2xl rtl:rounded-bl-none hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-lavender-rgb)/0.45)]"
+                              : "bg-white/95 dark:bg-slate-800/95 md:bg-white/80 md:dark:bg-slate-800/80 md:backdrop-blur-sm dark:text-white border border-gray-100 dark:border-slate-700/50 rounded-2xl rounded-bl-none rtl:rounded-bl-2xl rtl:rounded-br-none hover:bg-white dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-lavender-rgb)/0.45)]"
                            }`}
             oncontextmenu={(e) => handleContextMenu(e, msg)}
            onmousedown={(e) => handleMouseDown(e, msg)}
 
            onmouseup={handleMouseUp}
           onmouseleave={handleMouseUp}
+          onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const target = e.target as HTMLElement; const rect = target.getBoundingClientRect(); handleContextMenu({ clientX: rect.left, clientY: rect.top, preventDefault: () => {}, stopPropagation: () => {} } as unknown as MouseEvent, msg); } }}
            >
             {#if hasUnreadMarker}
                <div class="absolute start-0 top-2 bottom-2 w-1 rounded-e bg-emerald-400/70"></div>
@@ -2468,6 +2503,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
               <button
                 class="text-xs font-semibold text-blue-600 dark:text-blue-400 mb-1 hover:underline cursor-pointer"
                 onclick={() => msg.senderNpub && openProfile(msg.senderNpub)}
+                aria-label="View profile of {getParticipantName(msg.senderNpub)}"
               >
                 {getParticipantName(msg.senderNpub)}
               </button>
@@ -2544,6 +2580,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
         <MessageReactions
           targetEventId={msg.rumorId || ''}
           isOwn={msg.direction === "sent"}
+          onReact={(emoji) => reactToMessage(emoji)}
         />
         </div>
 
@@ -2551,6 +2588,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
           <button
             class="mb-1 hover:opacity-80 transition-opacity duration-150 ease-out cursor-pointer"
             onclick={() => $currentUser && openProfile($currentUser.npub)}
+            aria-label="View your profile"
           >
             <Avatar
               npub={$currentUser.npub}
@@ -2586,6 +2624,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
               type="button"
                class={`w-full text-start px-4 py-2 flex items-center gap-2 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 transition-colors duration-150 ease-out ${i === emojiSelectedIndex ? "bg-blue-50/50 dark:bg-slate-700/80" : ""}`}
               onclick={() => selectEmoji(emoji)}
+              aria-label="Select emoji {emoji.name}"
             >
               <span class="text-xl">{emoji.char}</span>
               <span class="text-sm text-gray-600 dark:text-slate-300"
@@ -2605,6 +2644,7 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
               type="button"
                class={`w-full text-start px-3 py-2 flex items-center gap-2.5 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 transition-colors duration-150 ease-out ${i === mentionSelectedIndex ? "bg-blue-50/50 dark:bg-slate-700/80" : ""}`}
               onclick={() => selectMention(candidate)}
+              aria-label="Select mention {candidate.displayLabel}"
             >
               <Avatar
                 npub={candidate.npub}
@@ -2639,7 +2679,8 @@ import { navigateWithTransition } from '$lib/utils/viewTransition';
           disabled={isSending}
           rows="1"
           class="flex-1 bg-transparent border-0 focus:outline-none focus:ring-0 text-sm md:text-base dark:text-white disabled:opacity-50 resize-none overflow-hidden placeholder:text-gray-400 dark:placeholder:text-slate-500 py-1"
-          placeholder={$t('chat.inputPlaceholder')}
+          placeholder={$t('chat.inputPlaceholder') as string}
+          aria-label={$t('chat.inputPlaceholder') as string}
         ></textarea>
       </div>
 

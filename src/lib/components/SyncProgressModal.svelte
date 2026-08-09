@@ -101,14 +101,16 @@
 
                 <!-- Manual Relay Input -->
                 <div class="w-full space-y-2">
-                    <div class="typ-label text-gray-500 dark:text-slate-400">
+                    <label for="manual-relay-input" class="block typ-label text-gray-500 dark:text-slate-400">
                         {$t('sync.manualRelay.label')}
-                    </div>
+                    </label>
                     <div class="flex gap-2">
                         <input
+                            id="manual-relay-input"
                             type="text"
                             bind:value={manualRelayUrl}
                             placeholder={$t('sync.manualRelay.placeholder')}
+                            aria-label={$t('sync.manualRelay.label') as string}
                             dir="ltr"
                             class="flex-1 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm dark:text-white placeholder-gray-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
                             onkeydown={(e) => { if (e.key === 'Enter') handleManualRelay(); }}

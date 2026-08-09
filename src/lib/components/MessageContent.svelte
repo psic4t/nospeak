@@ -848,6 +848,7 @@
                              {#if onImageClick}
                                  <button
                                      type="button"
+                                     aria-label={$t('chat.viewFullscreen')}
                                      class="{mediaLoaded ? 'relative' : 'absolute inset-0'} block w-full h-full cursor-zoom-in"
                                      onclick={() => onImageClick?.(decryptedUrl!, fileUrl)}
                                  >
@@ -863,6 +864,7 @@
                       {#if onImageClick}
                           <button
                               type="button"
+                              aria-label={$t('chat.viewFullscreen')}
                               class="block my-1 cursor-zoom-in"
                               onclick={() => onImageClick?.(decryptedUrl!, fileUrl)}
                           >
@@ -963,6 +965,7 @@
                          {#if onImageClick}
                              <button
                                  type="button"
+                                 aria-label={$t('chat.viewFullscreen')}
                                  class="{mediaLoaded ? 'relative' : 'absolute inset-0'} block w-full h-full cursor-zoom-in"
                                  onclick={() => onImageClick?.(fileUrl!, fileUrl)}
                              >
@@ -978,6 +981,7 @@
                  {#if onImageClick}
                      <button
                          type="button"
+                         aria-label={$t('chat.viewFullscreen')}
                          class="block my-1 cursor-zoom-in"
                          onclick={() => onImageClick?.(fileUrl!, fileUrl)}
                      >
@@ -1038,6 +1042,7 @@
                       {#if onImageClick}
                           <button
                               type="button"
+                              aria-label={$t('chat.viewFullscreen')}
                               class="block my-1 cursor-zoom-in"
                               onclick={() => onImageClick?.(part, part)}
                           >
