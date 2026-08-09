@@ -101,11 +101,12 @@
 
                 <!-- Manual Relay Input -->
                 <div class="w-full space-y-2">
-                    <div class="typ-label text-gray-500 dark:text-slate-400">
+                    <label for="manual-relay-input" class="block typ-label text-gray-500 dark:text-slate-400">
                         {$t('sync.manualRelay.label')}
-                    </div>
+                    </label>
                     <div class="flex gap-2">
                         <input
+                            id="manual-relay-input"
                             type="text"
                             bind:value={manualRelayUrl}
                             placeholder={$t('sync.manualRelay.placeholder')}

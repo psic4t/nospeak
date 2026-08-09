@@ -11,3 +11,6 @@
 ## 2024-08-03 - Missing Input Labels and Error Associations in Modals
 **Learning:** Some custom modal forms lacked semantic `<label>` to `<input>` associations (e.g. using `<p>` tags for labels), and validation errors were not linked to the input via `aria-describedby` or `aria-invalid`. This is a common pattern in custom components outside the UI library.
 **Action:** When auditing forms (especially standalone inputs in modals outside of standard UI components), verify that `<label for="id">` is used and that error messages are properly tied to the input using `aria-invalid` and `aria-describedby`.
+## 2024-08-06 - Semantic Labels for Standalone Settings Inputs
+**Learning:** Custom layout elements (like `div`) used as labels next to inputs without an `id` or a `for` attribute prevent users from focusing the input by clicking the text.
+**Action:** Replace presentation-only labels (`div`, `span`) with semantic `<label for="...">` elements and assign matching `id` attributes to their corresponding `<input>` tags, enabling click-to-focus behavior and ensuring screen reader compatibility.
