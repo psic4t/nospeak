@@ -213,6 +213,8 @@
         <div class="flex items-center justify-between p-3 my-1.5 rounded-full w-full hover:bg-[rgb(var(--color-lavender-rgb)/0.12)] dark:hover:bg-[rgb(var(--color-lavender-rgb)/0.16)] transition-all duration-200 ease-out">
             <button
                 type="button"
+                aria-expanded={ctrl.showSearchField}
+                aria-controls="contact-search-container"
                 class="flex items-center gap-3 text-start bg-transparent text-gray-700 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-200 ease-out active:scale-[0.98]"
                 onclick={async () => {
                     hapticSelection();
@@ -253,7 +255,7 @@
         </div>
 
         {#if ctrl.showSearchField}
-            <div class="px-3 pb-3 relative">
+            <div id="contact-search-container" class="px-3 pb-3 relative">
                 <div class="flex gap-2 relative">
                     <Input 
                         id="contact-search-input"
