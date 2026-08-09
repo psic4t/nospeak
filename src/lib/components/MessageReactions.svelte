@@ -73,7 +73,7 @@
                         ${summary.byCurrentUser
                             ? 'font-semibold ring-1 ring-offset-0 ' + (isOwn ? 'ring-blue-300 dark:ring-blue-600' : 'ring-gray-300 dark:ring-slate-500')
                             : ''}
-                        hover:bg-gray-100 dark:hover:bg-slate-700 active:scale-95 cursor-pointer
+                        hover:bg-gray-100 dark:hover:bg-slate-700 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
                     `}
                     aria-label={`${summary.emoji} ${summary.count}${summary.byCurrentUser ? ' (yours)' : ''}`}
                 >
