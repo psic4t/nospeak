@@ -3,7 +3,7 @@
 nospeak is a decentralized Nostr chat client for secure, private messaging. It is easy to
 use but has state of the art end-to-end encryption without metadata leakage. 
 
-Install on Android from [F-Droid](https://fdroid.org), [Obtainium](https://github.com/ImranR98/Obtainium) or [Zapstore](https://github.com/zapstore/zapstore/releases) or use the Progressive Web App on https://nospeak.chat
+Install on Android from [F-Droid](https://f-droid.org/packages/com.nospeak.app/), [Obtainium](https://github.com/ImranR98/Obtainium) or [Zapstore](https://github.com/zapstore/zapstore/releases) or use the Progressive Web App on https://nospeak.chat
 
 ## Features
 
