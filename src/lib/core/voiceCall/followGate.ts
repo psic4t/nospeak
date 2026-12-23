@@ -1,6 +1,8 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { liveQuery, type Subscription } from 'dexie';
 import { nip19 } from 'nostr-tools';
 import { contactRepo } from '$lib/db/ContactRepository';
+import type { ContactItem } from '$lib/db/db';
 
 interface BackgroundMessagingPluginShape {
     setFollowGate(opts: { hexPubkeys: string[] }): Promise<void>;
@@ -12,11 +14,11 @@ const BackgroundMessagingForFollowGate =
 /**
  * NIP-AC follow-gate cache.
  *
- * Maintains a process-lifetime Set of followed pubkeys (hex). The cache
- * is populated on first call to `isFollowed` and refreshed via
- * `refreshContactCache`. Until the cache has been loaded at least once,
- * `isFollowed` returns `false` for ANY pubkey — this implements the
- * cold-start "drop offer if contacts not yet loaded" rule.
+ * Maintains a Set of followed pubkeys (hex), kept in sync with the
+ * contacts table between `startWatching` and `stopWatching`. Until the
+ * cache has been loaded at least once, `isFollowed` returns `false` for
+ * ANY pubkey, which implements the cold-start "drop offer if contacts
+ * not yet loaded" rule.
  *
  * The gate is hardcoded (no settings toggle in this version) and applies
  * only to Call Offer (kind 25050). Other NIP-AC signaling kinds (Answer,
@@ -28,6 +30,7 @@ class FollowGate {
     private followedHex: Set<string> = new Set();
     private loaded = false;
     private inflightLoad: Promise<void> | null = null;
+    private contactsSubscription: Subscription | null = null;
 
     /** True once the contact list has been read from the DB at least once. */
     public isLoaded(): boolean {
@@ -58,34 +61,55 @@ class FollowGate {
         await this.inflightLoad;
     }
 
-    /**
-     * Force-refresh the cache from the DB (e.g. after a contact-list
-     * NIP-02 update). Marks the cache as loaded on success.
-     */
-    public async refreshContactCache(): Promise<void> {
-        await this.load();
+    /** Load the contacts now and follow every later change. */
+    public startWatching(): void {
+        if (this.contactsSubscription) return;
+        this.contactsSubscription = liveQuery(() => contactRepo.getContacts()).subscribe({
+            next: (contacts) => void this.apply(contacts),
+            error: (err) => console.warn('[NIP-AC][FollowGate] contacts watch failed', err)
+        });
+    }
+
+    /** Stop following changes and forget the contacts, e.g. on logout. */
+    public stopWatching(): void {
+        this.contactsSubscription?.unsubscribe();
+        this.contactsSubscription = null;
+        this.followedHex = new Set();
+        this.loaded = false;
+        void this.persistToNative();
+    }
+
+    private async apply(contacts: ContactItem[]): Promise<void> {
+        const next = new Set<string>();
+        for (const c of contacts) {
+            try {
+                const decoded = nip19.decode(c.npub);
+                if (decoded.type === 'npub') {
+                    next.add(decoded.data as string);
+                }
+            } catch {
+                // ignore malformed entries
+            }
+        }
+
+        // Contact rows also change on every message (lastActivityAt, lastReadAt).
+        const unchanged =
+            this.loaded &&
+            next.size === this.followedHex.size &&
+            [...next].every((hex) => this.followedHex.has(hex));
+        if (unchanged) return;
+
+        this.followedHex = next;
+        this.loaded = true;
+        // Mirror the set into native SharedPreferences so the Android
+        // background service's NIP-AC offer handler can apply the same
+        // gate before posting a lockscreen FSI ringer.
+        await this.persistToNative();
     }
 
     private async load(): Promise<void> {
         try {
-            const contacts = await contactRepo.getContacts();
-            const next = new Set<string>();
-            for (const c of contacts) {
-                try {
-                    const decoded = nip19.decode(c.npub);
-                    if (decoded.type === 'npub') {
-                        next.add(decoded.data as string);
-                    }
-                } catch {
-                    // ignore malformed entries
-                }
-            }
-            this.followedHex = next;
-            this.loaded = true;
-            // Mirror the set into native SharedPreferences so the Android
-            // background service's NIP-AC offer handler can apply the same
-            // gate before posting a lockscreen FSI ringer.
-            await this.persistToNative();
+            await this.apply(await contactRepo.getContacts());
         } catch (err) {
             console.warn('[NIP-AC][FollowGate] load failed', err);
             // Leave loaded=false so subsequent offers continue to drop until
@@ -109,6 +133,8 @@ class FollowGate {
 
     /** Test-only reset; not part of the public API. */
     public _resetForTests(): void {
+        this.contactsSubscription?.unsubscribe();
+        this.contactsSubscription = null;
         this.followedHex.clear();
         this.loaded = false;
         this.inflightLoad = null;

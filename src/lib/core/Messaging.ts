@@ -254,6 +254,7 @@ export type AuthoredCallEventType =
      const unsub = this.listenForMessages(pubkey);
      this.activeSubscriptionUnsub = unsub;
      this.activeSubscriptionPubkey = pubkey;
+     followGate.startWatching();
  
      if (this.debug) console.log('Started app-global message subscriptions for current user');
    }
@@ -269,6 +270,7 @@ export type AuthoredCallEventType =
  
      this.activeSubscriptionUnsub = null;
      this.activeSubscriptionPubkey = null;
+     followGate.stopWatching();
  
      if (this.debug) console.log('Stopped app-global message subscriptions');
    }

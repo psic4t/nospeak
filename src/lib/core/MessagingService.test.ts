@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MessagingService } from './Messaging';
+import { followGate } from '$lib/core/voiceCall/followGate';
 import { contactRepo } from '$lib/db/ContactRepository';
 import { messageRepo } from '$lib/db/MessageRepository';
 import { signer, currentUser } from '$lib/stores/auth';
@@ -449,9 +450,13 @@ describe('MessagingService - Auto-add Contacts', () => {
                 return null;
             });
 
+            const startWatching = vi.spyOn(followGate, 'startWatching').mockReturnValue(undefined);
+            const stopWatching = vi.spyOn(followGate, 'stopWatching').mockReturnValue(undefined);
+
             await (messagingService as any).startSubscriptionsForCurrentUser();
 
             expect(connectionManager.subscribe).toHaveBeenCalledTimes(1);
+            expect(startWatching).toHaveBeenCalledTimes(1);
 
             // Calling again with same user should be idempotent
             await (messagingService as any).startSubscriptionsForCurrentUser();
@@ -460,6 +465,7 @@ describe('MessagingService - Auto-add Contacts', () => {
             // Stopping should call underlying unsubscribe once
             (messagingService as any).stopSubscriptions();
             expect(unsubscribeMock).toHaveBeenCalledTimes(1);
+            expect(stopWatching).toHaveBeenCalledTimes(1);
         });
 
         it('deduplicates live events across multiple relays by id', async () => {
