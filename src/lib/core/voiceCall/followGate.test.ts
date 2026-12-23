@@ -9,6 +9,26 @@ vi.mock('$lib/db/ContactRepository', () => ({
     }
 }));
 
+const { contactsQuery, setFollowGate, unsubscribe } = vi.hoisted(() => ({
+    contactsQuery: { emit: (_contacts: { npub: string; createdAt: number }[]) => {} },
+    setFollowGate: vi.fn().mockResolvedValue(undefined),
+    unsubscribe: vi.fn()
+}));
+
+vi.mock('dexie', () => ({
+    liveQuery: () => ({
+        subscribe: (observer: { next: typeof contactsQuery.emit }) => {
+            contactsQuery.emit = observer.next;
+            return { unsubscribe };
+        }
+    })
+}));
+
+vi.mock('@capacitor/core', () => ({
+    Capacitor: { getPlatform: () => 'android' },
+    registerPlugin: () => ({ setFollowGate })
+}));
+
 import { contactRepo } from '$lib/db/ContactRepository';
 
 const HEX_FOLLOWED = 'f'.repeat(64);
@@ -19,6 +39,8 @@ describe('NIP-AC follow gate', () => {
     beforeEach(() => {
         followGate._resetForTests();
         vi.mocked(contactRepo.getContacts).mockReset();
+        setFollowGate.mockClear();
+        unsubscribe.mockClear();
     });
 
     afterEach(() => {
@@ -66,16 +88,35 @@ describe('NIP-AC follow gate', () => {
         expect(followGate.isLoaded()).toBe(true);
     });
 
-    it('refreshContactCache picks up newly added followers', async () => {
-        vi.mocked(contactRepo.getContacts).mockResolvedValueOnce([]);
-        await followGate.ensureLoaded();
+    it('follows contacts added and removed while watching', () => {
+        followGate.startWatching();
+        contactsQuery.emit([]);
+        expect(followGate.isLoaded()).toBe(true);
         expect(followGate.isFollowed(HEX_FOLLOWED)).toBe(false);
 
-        vi.mocked(contactRepo.getContacts).mockResolvedValueOnce([
-            { npub: NPUB_FOLLOWED, createdAt: 0 }
-        ]);
-        await followGate.refreshContactCache();
+        contactsQuery.emit([{ npub: NPUB_FOLLOWED, createdAt: 0 }]);
         expect(followGate.isFollowed(HEX_FOLLOWED)).toBe(true);
+
+        contactsQuery.emit([]);
+        expect(followGate.isFollowed(HEX_FOLLOWED)).toBe(false);
+    });
+
+    it('updates the native copy only when the set of contacts changes', () => {
+        followGate.startWatching();
+        contactsQuery.emit([{ npub: NPUB_FOLLOWED, createdAt: 0 }]);
+        contactsQuery.emit([{ npub: NPUB_FOLLOWED, createdAt: 0 }]);
+        expect(setFollowGate.mock.calls).toEqual([[{ hexPubkeys: [HEX_FOLLOWED] }]]);
+    });
+
+    it('forgets the contacts when it stops watching', () => {
+        followGate.startWatching();
+        contactsQuery.emit([{ npub: NPUB_FOLLOWED, createdAt: 0 }]);
+        followGate.stopWatching();
+
+        expect(unsubscribe).toHaveBeenCalledTimes(1);
+        expect(followGate.isLoaded()).toBe(false);
+        expect(followGate.isFollowed(HEX_FOLLOWED)).toBe(false);
+        expect(setFollowGate).toHaveBeenLastCalledWith({ hexPubkeys: [] });
     });
 
     it('handles malformed npub entries gracefully', async () => {
